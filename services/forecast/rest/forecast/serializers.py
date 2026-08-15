@@ -141,6 +141,7 @@ class ForecastSerializer(BaseModelSerializer):
 
     customer = serializers.SerializerMethodField()
     convection_name = serializers.SerializerMethodField()
+    order_code = serializers.SerializerMethodField()
     # sku = serializers.SerializerMethodField()
     # printer = serializers.SerializerMethodField()
     # printer = serializers.SlugRelatedField(
@@ -170,6 +171,7 @@ class ForecastSerializer(BaseModelSerializer):
             "customer",
             "is_stock",
             "convection_name",
+            "order_code",
             "stock_item",
             "product_name",
             "product_image",
@@ -257,6 +259,17 @@ class ForecastSerializer(BaseModelSerializer):
                 order = None
 
         return order.convection_name if order else None
+    
+    def get_order_code(self, obj):
+            if obj.is_stock:
+                return "-"
+            else:
+                if obj.order_item:
+                    order = obj.order_item.order
+                else:
+                    order = obj.order
+    
+            return order.convection_name if order else "-"
 
     def get_customer(self, obj):
         if obj.order_item and obj.order_item.order:
