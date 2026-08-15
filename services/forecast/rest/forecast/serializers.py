@@ -258,7 +258,7 @@ class ForecastSerializer(BaseModelSerializer):
             else:
                 order = None
 
-        return order.identifier if order else None
+        return order.convection_name if order else None
     
     def get_order_code(self, obj):
             if obj.is_stock:
@@ -269,7 +269,7 @@ class ForecastSerializer(BaseModelSerializer):
                 else:
                     order = obj.order
     
-            return order.convection_name if order else "-"
+            return order.identifier if order else "-"
 
     def get_customer(self, obj):
         if obj.order_item and obj.order_item.order:
