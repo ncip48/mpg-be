@@ -21,11 +21,15 @@ class TokenObtainPairSerializer(BaseTokenObtainPairSerializer):
     """
     Customizes the JWT token claims.
     """
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
-        # You can add custom claims to the token here if needed
-        # For example: token['first_name'] = user.first_name
+
+        token["is_designer"] = user.roles.filter(
+            is_designer=True
+        ).exists()
+
         return token
 
 class RegisterSerializer(serializers.ModelSerializer):

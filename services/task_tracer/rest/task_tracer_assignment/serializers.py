@@ -10,13 +10,7 @@ class TaskTracerAssignmentSerializer(BaseModelSerializer):
     designer = serializers.SlugRelatedField(
         slug_field="subid",
         queryset=User.objects.all(),
-        write_only=True,
         required=True,
-    )
-
-    designer_detail = UserSerializerSimple(
-        source="designer",
-        read_only=True,
     )
 
     created_by = UserSerializerSimple(read_only=True)
@@ -27,7 +21,6 @@ class TaskTracerAssignmentSerializer(BaseModelSerializer):
             "pk",
             "design",
             "designer",
-            "designer_detail",
             "description",
             "created_by",
             "created",
@@ -40,3 +33,13 @@ class TaskTracerAssignmentSerializer(BaseModelSerializer):
             "created",
             "updated",
         ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+
+        representation["designer"] = UserSerializerSimple(
+            instance.designer,
+            context=self.context,
+        ).data if instance.designer else None
+
+        return representation
