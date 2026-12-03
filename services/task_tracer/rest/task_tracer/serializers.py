@@ -6,12 +6,14 @@ from services.order.models import Order
 from services.order.rest.order.serializers import InvoiceSummarySerializer
 from services.order.rest.order_form.serializers import OrderFormSerializerSimple
 from services.task_tracer.models import TaskTracer
+from services.account.models import User
+from services.account.rest.user.serializers import UserSerializerSimple
 
 
 class TaskTracerSummarySerializer(BaseModelSerializer):
-    assignee = serializers.PrimaryKeyRelatedField(read_only=True)
-    approved_by = serializers.PrimaryKeyRelatedField(read_only=True)
-    created_by = serializers.PrimaryKeyRelatedField(read_only=True)
+    assignee = UserSerializerSimple(read_only=True)
+    approved_by = UserSerializerSimple(read_only=True)
+    # created_by = UserSerializerSimple(read_only=True)
 
     class Meta:
         model = TaskTracer
@@ -39,13 +41,14 @@ class TaskTracerSummarySerializer(BaseModelSerializer):
             "error_notes",
             "created",
             "updated",
+            # "created_by",
         ]
 
 
 class TaskTracerOrderListSerializer(BaseModelSerializer):
     order_number = serializers.SerializerMethodField()
     customer = CustomerSerializer(read_only=True)
-    created_by = serializers.PrimaryKeyRelatedField(read_only=True)
+    created_by = UserSerializerSimple(read_only=True)
 
     order_sequence = serializers.IntegerField(read_only=True)
 
@@ -70,8 +73,7 @@ class TaskTracerOrderListSerializer(BaseModelSerializer):
         return getattr(obj, "identifier", None) or obj.order_number
 
     def get_task_tracer(self, obj):
-        task_tracers = obj.task_tracers.all()
-        task_tracer = next(iter(task_tracers), None)
+        task_tracer = getattr(obj, "task_tracer", None)
 
         if task_tracer is None:
             return None
@@ -103,3 +105,59 @@ class TaskTracerOrderListSerializer(BaseModelSerializer):
             order_form,
             context=self.context,
         ).data
+        
+class TaskTracerPatchSerializer(BaseModelSerializer):
+    assignee = serializers.SlugRelatedField(
+        slug_field="subid",
+        queryset=User.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    approved_by = serializers.SlugRelatedField(
+        slug_field="subid",
+        queryset=User.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    order = serializers.PrimaryKeyRelatedField(read_only=True)
+    created_by = serializers.PrimaryKeyRelatedField(read_only=True)
+
+    class Meta:
+        model = TaskTracer
+        fields = [
+            "pk",
+            "order",
+            "progress",
+            "requirement",
+            "time_sla",
+            "assignee",
+            "status",
+            "due_date",
+            "icc",
+            "pattern_check",
+            "color_check_started_at",
+            "color_exported_at",
+            "approved_by",
+            "approval_file",
+            "finishing_file",
+            "resize_result_file",
+            "layout_result_file",
+            "export_result_file",
+            "initial_design_file",
+            "initial_design_notes",
+            "sampling_notes",
+            "error_notes",
+            "created_by",
+            "created",
+            "updated",
+        ]
+
+        read_only_fields = [
+            "pk",
+            "order",
+            "created_by",
+            "created",
+            "updated",
+        ]

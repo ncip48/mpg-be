@@ -70,10 +70,10 @@ class TaskTracer(get_subid_model()):
     ]
 
     # Order relationship
-    order = models.ForeignKey(
+    order = models.OneToOneField(
         "order.Order",
         on_delete=models.CASCADE,
-        related_name="task_tracers",
+        related_name="task_tracer",
     )
 
     # Task information
