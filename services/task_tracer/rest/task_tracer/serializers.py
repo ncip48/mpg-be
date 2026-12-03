@@ -13,7 +13,7 @@ from services.task_tracer.models import TaskTracer
 class TaskTracerOrderSerializer(BaseModelSerializer):
     order_number = serializers.SerializerMethodField()
     customer = CustomerSerializer(read_only=True)
-    created_by = UserSerializerSimple(read_only=True)
+    # created_by = UserSerializerSimple(read_only=True)
     order_sequence = serializers.IntegerField(read_only=True)
 
     invoice = serializers.SerializerMethodField()
@@ -25,7 +25,7 @@ class TaskTracerOrderSerializer(BaseModelSerializer):
             "pk",
             "order_number",
             "customer",
-            "created_by",
+            # "created_by",
             "order_sequence",
             "invoice",
             "order_form",

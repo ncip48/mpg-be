@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from core.common.viewsets import BaseViewSet
 from services.order.models import Order
 from services.task_tracer.models import TaskTracer
+from .filtersets import TaskTracerFilterSet
 
 from .serializers import (
     TaskTracerSerializer,
@@ -27,7 +28,7 @@ from .serializers import (
 
 
 class TaskTracerViewSet(BaseViewSet):
-    required_module_code = "pesanan"
+    required_module_code = "task-tracer"
     my_tags = ["Task Tracers"]
 
     http_method_names = [
@@ -42,6 +43,8 @@ class TaskTracerViewSet(BaseViewSet):
         MultiPartParser,
         FormParser,
     ]
+    
+    filterset_class = TaskTracerFilterSet
 
     lookup_field = "subid"
 
