@@ -10,9 +10,13 @@ class TaskTracerAssignmentSerializer(BaseModelSerializer):
     designer = serializers.SlugRelatedField(
         slug_field="subid",
         queryset=User.objects.all(),
-        many=True,
-        required=True,
         write_only=True,
+        required=True,
+    )
+
+    designer_detail = UserSerializerSimple(
+        source="designer",
+        read_only=True,
     )
 
     created_by = UserSerializerSimple(read_only=True)
@@ -23,6 +27,7 @@ class TaskTracerAssignmentSerializer(BaseModelSerializer):
             "pk",
             "design",
             "designer",
+            "designer_detail",
             "description",
             "created_by",
             "created",
@@ -31,7 +36,6 @@ class TaskTracerAssignmentSerializer(BaseModelSerializer):
 
         read_only_fields = [
             "pk",
-            "designer",
             "created_by",
             "created",
             "updated",
