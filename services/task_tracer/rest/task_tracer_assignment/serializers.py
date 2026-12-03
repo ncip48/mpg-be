@@ -7,7 +7,7 @@ from services.task_tracer.models import TaskTracerAssignment
 
 
 class TaskTracerAssignmentSerializer(BaseModelSerializer):
-    serializers.SlugRelatedField(
+    designer = serializers.SlugRelatedField(
         slug_field="subid",
         queryset=User.objects.all(),
         many=True,
