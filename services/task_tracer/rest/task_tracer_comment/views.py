@@ -45,6 +45,8 @@ class TaskTracerCommentViewSet(
         "created_by",
         "task_tracer",
     )
+    
+    ordering = ["created"]
 
     def get_task_tracer(self):
         return get_object_or_404(
@@ -59,7 +61,7 @@ class TaskTracerCommentViewSet(
             .filter(
                 task_tracer__subid=self.kwargs["task_tracer_pk"],
             )
-            .order_by("created")
+            .order_by("-created")
         )
 
     @transaction.atomic
