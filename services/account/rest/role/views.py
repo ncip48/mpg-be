@@ -32,6 +32,9 @@ class RoleViewSet(BaseViewSet):
         "account.delete_role",
         "account.view_role",
     ]
+    filterset_fields = [
+        "is_designer",
+    ]
     serializer_map = {
         "autocomplete": RoleSerializerSimple,
     }
