@@ -17,6 +17,7 @@ from services.order.models.order_extra_cost import OrderExtraCost
 from services.order.rest.order.utils import get_dynamic_item_price, get_qty_value
 from services.product.models import FabricType, Product, ProductVariantType
 from services.queue_entry.models import QueueEntry
+from services.task_tracer.models import TaskTracer
 
 if TYPE_CHECKING:
     pass
@@ -320,6 +321,14 @@ class OrderCreateSerializer(BaseModelSerializer):
                 #     delivery_date=delivery_date,
                 #     note=note,
                 # )
+                
+            # Automatically create TaskTracer for konveksi orders.
+            if order.order_type == "konveksi":
+                TaskTracer.objects.create(
+                    order=order,
+                    created_by=order.created_by,
+                    time_sla=0,
+                )
 
         return order
 
