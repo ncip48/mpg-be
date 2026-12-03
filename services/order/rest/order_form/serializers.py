@@ -521,3 +521,17 @@ class OrderFormMarketplaceSerializer(BaseModelSerializer):
         # preserving the existing details.
 
         return instance
+
+class OrderFormSerializerSimple(BaseModelSerializer):
+    """
+    Serializer for order form simple
+    """
+
+    class Meta:
+        model = OrderForm
+        fields = [
+            "pk",
+            "form_type",
+            "printer",
+        ]
+        read_only_fields = ["pk"]
