@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     "services.queue_entry",
     "services.defect",
     "services.tracking",
+    "services.task_tracer",
 ]
 
 MIDDLEWARE = [

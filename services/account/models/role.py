@@ -54,6 +54,7 @@ class Role(get_subid_model()):
         default="#FFFFFF",
         help_text=_("Color for the role in UI"),
     )
+    is_designer = models.BooleanField(default=False)
     created = models.DateTimeField(_("created"), auto_now_add=True)
     updated = models.DateTimeField(_("updated"), auto_now=True)
 

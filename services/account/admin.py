@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext_lazy as _
 
+from services.account.models.module import Module
 from services.account.models.user import User
 from services.account.models.role import Role
 
@@ -40,3 +41,8 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+
+@admin.register(Module)
+class RoleAdmin(admin.ModelAdmin):
+    list_display = ("pk", "code", "description", "is_active")
+    search_fields = ("code",)
