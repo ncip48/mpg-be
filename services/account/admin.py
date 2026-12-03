@@ -44,5 +44,5 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Module)
 class RoleAdmin(admin.ModelAdmin):
-    list_display = ("pk", "code", "description", "is_active")
+    list_display = ("subid", "code", "description", "is_active")
     search_fields = ("code",)

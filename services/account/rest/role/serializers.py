@@ -24,7 +24,7 @@ __all__ = (
 class RoleSerializerSimple(BaseModelSerializer):
     class Meta:
         model = Role
-        fields = ["pk", "name", "color"]
+        fields = ["pk", "name", "is_designer", "color"]
 
 
 class RoleSerializer(BaseModelSerializer):
@@ -49,7 +49,7 @@ class RoleSerializer(BaseModelSerializer):
 
     class Meta:
         model = Role
-        fields = ["pk", "name", "color", "permissions", "modules"]
+        fields = ["pk", "name", "is_designer", "color", "permissions", "modules"]
 
     # -------------------------
     # CREATE
