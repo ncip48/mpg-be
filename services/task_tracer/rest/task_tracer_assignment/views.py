@@ -31,6 +31,8 @@ class TaskTracerAssignmentViewSet(BaseViewSet):
         FormParser,
         MultiPartParser,
     ]
+    
+    ordering = ["created"]
 
     serializer_class = TaskTracerAssignmentSerializer
     lookup_field = "subid"
