@@ -15,7 +15,7 @@ from .serializers import TaskTracerAssignmentSerializer
 
 
 class TaskTracerAssignmentViewSet(BaseViewSet):
-    required_module_code = "pesanan"
+    required_module_code = "task-tracer"
     my_tags = ["Task Tracer Assignments"]
 
     http_method_names = [
