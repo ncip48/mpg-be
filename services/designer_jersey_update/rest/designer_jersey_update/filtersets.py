@@ -6,15 +6,17 @@ from services.designer_jersey_update.models import DesignerJerseyUpdate
 
 
 class DesignerJerseyUpdateFilterSet(django_filters.FilterSet):
+    search = django_filters.CharFilter(method="filter_search")
+
     release_date_from = django_filters.DateFilter(
         field_name="release_date",
         lookup_expr="gte",
     )
+
     release_date_to = django_filters.DateFilter(
         field_name="release_date",
         lookup_expr="lte",
     )
-    search = django_filters.CharFilter(method="filter_search")
 
     class Meta:
         model = DesignerJerseyUpdate
