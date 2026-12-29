@@ -1,7 +1,7 @@
 from django.db import transaction
+from core.common.viewsets import BaseViewSet
 from rest_framework.exceptions import PermissionDenied
 
-from core.common.views import BaseViewSet
 from services.designer_daily_report.models import DesignerDailyReport
 from services.designer_daily_report.rest.designer_daily_report.serializers import (
     DesignerDailyReportSerializer,
