@@ -11,6 +11,7 @@ from services.designer_jersey_update.models import (
     DesignerJerseyUpdateFile,
     DesignerJerseyUpdateTask,
 )
+import json
 
 
 class DesignerJerseyUpdateFileSerializer(BaseModelSerializer):
@@ -41,9 +42,7 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
         read_only=True,
     )
 
-    # Input tasks hanya digunakan ketika POST.
-    tasks = DesignerJerseyUpdateTaskSerializer(
-        many=True,
+    tasks = serializers.JSONField(
         write_only=True,
         required=False,
     )
@@ -92,7 +91,21 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
             raise serializers.ValidationError(
                 "Task dikelola melalui endpoint task tersendiri."
             )
-        return value
+
+        if not isinstance(value, list):
+            raise serializers.ValidationError(
+                "Tasks harus berupa JSON array."
+            )
+
+        serializer = DesignerJerseyUpdateTaskSerializer(
+            data=value,
+            many=True,
+            context=self.context,
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        return serializer.validated_data
 
     def get_progress(self, instance):
         total = getattr(instance, "task_total", None)
