@@ -1,0 +1,68 @@
+from django.db import transaction
+from rest_framework.exceptions import PermissionDenied
+
+from core.common.views import BaseViewSet
+from services.designer_daily_report.models import DesignerDailyReport
+from services.designer_daily_report.rest.designer_daily_report.serializers import (
+    DesignerDailyReportSerializer,
+)
+from services.designer_daily_report.rest.designer_daily_report.filtersets import (
+    DesignerDailyReportFilterSet,
+)
+
+
+class DesignerDailyReportViewSet(BaseViewSet):
+    queryset = DesignerDailyReport.objects.all()
+    serializer_class = DesignerDailyReportSerializer
+    filterset_class = DesignerDailyReportFilterSet
+
+    lookup_field = "subid"
+    lookup_url_kwarg = "pk"
+
+    def get_queryset(self):
+        queryset = (
+            super()
+            .get_queryset()
+            .select_related("created_by")
+            .prefetch_related("images")
+        )
+
+        scope = self.request.query_params.get("scope", "mine")
+
+        if scope == "mine":
+            queryset = queryset.filter(
+                created_by=self.request.user,
+            )
+        elif scope == "all":
+            pass
+        else:
+            queryset = queryset.none()
+
+        return queryset.order_by("-date", "-created")
+
+    def get_object(self):
+        instance = super().get_object()
+
+        if self.action in ["update", "partial_update", "destroy"]:
+            if instance.created_by_id != self.request.user.pk:
+                raise PermissionDenied(
+                    "Kamu tidak memiliki akses untuk mengubah laporan ini."
+                )
+
+        return instance
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @transaction.atomic
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    @transaction.atomic
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)

@@ -59,6 +59,7 @@ urlpatterns = [
     path("api/", include("services.defect.rest.urls")),
     path("api/", include("services.tracking.rest.urls")),
     path("api/", include("services.task_tracer.rest.urls")),
+    path("api/", include("services.designer_daily_report.rest.urls")),
     # Swagger UI routes
     re_path(
         r"^swagger(?P<format>\.json|\.yaml)$",

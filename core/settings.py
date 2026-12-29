@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "services.defect",
     "services.tracking",
     "services.task_tracer",
+    "services.designer_daily_report",
 ]
 
 MIDDLEWARE = [
