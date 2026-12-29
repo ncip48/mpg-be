@@ -15,6 +15,13 @@ urlpatterns = [
         name="designer-daily-report-list",
     ),
     path(
+        "reports/calendar/",
+        DesignerDailyReportViewSet.as_view({
+            "get": "calendar",
+        }),
+        name="designer-daily-report-calendar",
+    ),
+    path(
         "reports/<str:pk>/",
         DesignerDailyReportViewSet.as_view({
             "get": "retrieve",
