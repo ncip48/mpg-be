@@ -34,6 +34,12 @@ class DesignerDailyReportSerializer(BaseModelSerializer):
         required=False,
     )
 
+    deleted_images = serializers.ListField(
+        child=serializers.CharField(),
+        write_only=True,
+        required=False,
+    )
+
     class Meta:
         model = DesignerDailyReport
         fields = [
@@ -44,6 +50,7 @@ class DesignerDailyReportSerializer(BaseModelSerializer):
             "created_by",
             "images",
             "image_files",
+            "deleted_images",
             "created",
             "updated",
         ]
@@ -58,6 +65,8 @@ class DesignerDailyReportSerializer(BaseModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
         image_files = validated_data.pop("image_files", [])
+        validated_data.pop("deleted_images", [])
+
         request = self.context["request"]
 
         report = DesignerDailyReport.objects.create(
@@ -76,11 +85,20 @@ class DesignerDailyReportSerializer(BaseModelSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         image_files = validated_data.pop("image_files", [])
+        deleted_images = validated_data.pop("deleted_images", [])
 
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
         instance.save()
+
+        if deleted_images:
+            images = instance.images.filter(
+                subid__in=deleted_images,
+            )
+
+            for image in images:
+                image.delete()
 
         for image in image_files:
             DesignerDailyReportImage.objects.create(
