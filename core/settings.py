@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "services.tracking",
     "services.task_tracer",
     "services.designer_daily_report",
+    "services.designer_jersey_update",
 ]
 
 MIDDLEWARE = [
