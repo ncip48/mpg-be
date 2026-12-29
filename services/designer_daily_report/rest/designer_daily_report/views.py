@@ -10,6 +10,12 @@ from services.designer_daily_report.rest.designer_daily_report.filtersets import
     DesignerDailyReportFilterSet,
 )
 
+from django.db.models import Count
+from django.utils.dateparse import parse_date
+
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
 
 class DesignerDailyReportViewSet(BaseViewSet):
     queryset = DesignerDailyReport.objects.all()
@@ -66,3 +72,45 @@ class DesignerDailyReportViewSet(BaseViewSet):
     @transaction.atomic
     def destroy(self, request, *args, **kwargs):
         return super().destroy(request, *args, **kwargs)
+    
+    def calendar(self, request, *args, **kwargs):
+        date_from = request.query_params.get("date_from")
+        date_to = request.query_params.get("date_to")
+
+        if not date_from or not date_to:
+            raise ValidationError({
+                "date": "date_from dan date_to wajib diisi."
+            })
+
+        start_date = parse_date(date_from)
+        end_date = parse_date(date_to)
+
+        if not start_date or not end_date:
+            raise ValidationError({
+                "date": "Format tanggal harus YYYY-MM-DD."
+            })
+
+        if start_date > end_date:
+            raise ValidationError({
+                "date_to": "date_to tidak boleh lebih awal dari date_from."
+            })
+
+        queryset = self.filter_queryset(self.get_queryset())
+
+        results = (
+            queryset
+            .filter(date__range=[start_date, end_date])
+            .values("date")
+            .annotate(total=Count("pk"))
+            .order_by("date")
+        )
+
+        return Response({
+            "results": [
+                {
+                    "date": item["date"],
+                    "total": item["total"],
+                }
+                for item in results
+            ]
+        })
