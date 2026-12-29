@@ -1,10 +1,10 @@
 
 from django.db import transaction
 from django.core.files.storage import default_storage
+from django.db.models import Count, Q
 from rest_framework import serializers
 
 from core.common.serializers import BaseModelSerializer
-from services.account.models import User
 from services.account.rest.user.serializers import UserSerializerSimple
 from services.designer_jersey_update.models import (
     DesignerJerseyUpdate,
@@ -41,10 +41,14 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
         read_only=True,
     )
 
+    # Input tasks hanya digunakan ketika POST.
     tasks = DesignerJerseyUpdateTaskSerializer(
         many=True,
-        read_only=True,
+        write_only=True,
+        required=False,
     )
+
+    progress = serializers.SerializerMethodField()
 
     new_files = serializers.ListField(
         child=serializers.FileField(),
@@ -57,8 +61,6 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
         write_only=True,
         required=False,
     )
-
-    progress = serializers.SerializerMethodField()
 
     class Meta:
         model = DesignerJerseyUpdate
@@ -82,19 +84,33 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
             "created",
             "updated",
             "files",
-            "tasks",
             "progress",
         ]
 
+    def validate_tasks(self, value):
+        if self.instance is not None:
+            raise serializers.ValidationError(
+                "Task dikelola melalui endpoint task tersendiri."
+            )
+        return value
+
     def get_progress(self, instance):
-        total = instance.tasks.count()
+        total = getattr(instance, "task_total", None)
+        completed = getattr(instance, "task_completed", None)
+
+        if total is None or completed is None:
+            result = instance.tasks.aggregate(
+                total=Count("pk"),
+                completed=Count(
+                    "pk",
+                    filter=Q(is_completed=True),
+                ),
+            )
+            total = result["total"]
+            completed = result["completed"]
 
         if total == 0:
             return None
-
-        completed = instance.tasks.filter(
-            is_completed=True
-        ).count()
 
         return {
             "completed": completed,
@@ -105,6 +121,7 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
     def create(self, validated_data):
         new_files = validated_data.pop("new_files", [])
         validated_data.pop("deleted_files", None)
+        tasks_data = validated_data.pop("tasks", [])
 
         request = self.context.get("request")
 
@@ -113,10 +130,18 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
             **validated_data,
         )
 
+        # Simpan semua file.
         for file in new_files:
             DesignerJerseyUpdateFile.objects.create(
                 update=instance,
                 file=file,
+            )
+
+        # Simpan semua task awal.
+        for task_data in tasks_data:
+            DesignerJerseyUpdateTask.objects.create(
+                update=instance,
+                **task_data,
             )
 
         return instance
@@ -126,7 +151,6 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
         new_files = validated_data.pop("new_files", [])
         deleted_files = validated_data.pop("deleted_files", [])
 
-        # Validasi semua file yang akan dihapus harus milik update ini.
         if deleted_files:
             files_to_delete = instance.files.filter(
                 subid__in=deleted_files,
@@ -146,23 +170,21 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
                 })
 
             for file_instance in files_to_delete:
+                storage = file_instance.file.storage
                 file_path = file_instance.file.name
 
                 file_instance.delete()
 
-                # Hapus file fisik setelah transaksi database berhasil.
                 if file_path:
                     transaction.on_commit(
-                        lambda path=file_path: default_storage.delete(path)
+                        lambda s=storage, p=file_path: s.delete(p)
                     )
 
-        # Update field utama.
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
         instance.save()
 
-        # Tambahkan file baru.
         for file in new_files:
             DesignerJerseyUpdateFile.objects.create(
                 update=instance,
@@ -170,3 +192,14 @@ class DesignerJerseyUpdateSerializer(BaseModelSerializer):
             )
 
         return instance
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+
+        representation["tasks"] = DesignerJerseyUpdateTaskSerializer(
+            instance.tasks.all(),
+            many=True,
+            context=self.context,
+        ).data
+
+        return representation
