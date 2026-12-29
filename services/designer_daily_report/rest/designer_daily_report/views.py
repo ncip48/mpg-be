@@ -97,20 +97,24 @@ class DesignerDailyReportViewSet(BaseViewSet):
 
         queryset = self.filter_queryset(self.get_queryset())
 
-        results = (
-            queryset
-            .filter(date__range=[start_date, end_date])
-            .values("date")
-            .annotate(total=Count("pk"))
-            .order_by("date")
-        )
+        report_counts = {
+            item["date"]: item["total"]
+            for item in (
+                queryset
+                .filter(date__range=[start_date, end_date])
+                .values("date")
+                .annotate(total=Count("pk"))
+            )
+        }
 
-        return Response({
-            "results": [
-                {
-                    "date": item["date"],
-                    "total": item["total"],
-                }
-                for item in results
-            ]
-        })
+        results = []
+        current_date = start_date
+
+        while current_date <= end_date:
+            results.append({
+                "date": current_date,
+                "total": report_counts.get(current_date, 0),
+            })
+            current_date += timedelta(days=1)
+
+        return Response(results)
