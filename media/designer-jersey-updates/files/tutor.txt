@@ -1,0 +1,121 @@
+============================================================
+  HELORABOOTH — PANDUAN AKTIVASI LISENSI DEMO
+============================================================
+
+Terima kasih telah mencoba Helorabooth.
+
+Untuk mengaktifkan aplikasi demo, Anda perlu menyalin satu file
+lisensi bernama "license.dat" ke folder khusus di komputer Anda.
+
+Panduan ini terdiri dari 3 langkah mudah. Ikuti dengan teliti.
+------------------------------------------------------------
+
+
+LANGKAH 1 — SALIN FILE LISENSI
+------------------------------------------------------------
+
+1. Pastikan Anda sudah menerima file "license.dat" dari kami.
+   File ini biasanya dikirim melalui email, WhatsApp, atau media
+   lain yang disepakati.
+
+2. Simpan file "license.dat" di tempat yang mudah diingat,
+   misalnya di Desktop.
+
+
+LANGKAH 2 — BUKA FOLDER APPDATA
+------------------------------------------------------------
+
+1. Tekan tombol Windows + R di keyboard Anda.
+   Akan muncul kotak dialog "Run" kecil di pojok kiri bawah.
+
+2. Ketik persis seperti ini tanpa tanda kutip:
+
+   %appdata%
+
+3. Tekan Enter.
+
+   Windows akan membuka folder "Roaming".
+
+4. Di dalam folder "Roaming", cari folder bernama:
+
+   PhotoBooth
+
+   • Jika folder "PhotoBooth" SUDAH ADA, buka folder tersebut.
+   • Jika BELUM ADA, buat folder baru dengan nama "PhotoBooth"
+     (klik kanan → New → Folder → ketik PhotoBooth → Enter),
+     lalu buka folder tersebut.
+
+
+LANGKAH 3 — TEMPEL FILE LISENSI
+------------------------------------------------------------
+
+1. Salin file "license.dat" yang sudah Anda simpan di Langkah 1.
+
+2. Tempel (paste) ke dalam folder:
+
+   %appdata%\PhotoBooth\
+
+3. Pastikan nama file tetap "license.dat" (huruf kecil semua).
+   Jangan mengubah nama, isi, atau ekstensi file tersebut.
+
+4. Jika Windows menanyakan konfirmasi untuk mengganti file,
+   pilih "Replace" atau "Ganti".
+
+
+SELESAI — JALANKAN APLIKASI
+------------------------------------------------------------
+
+Jalankan aplikasi Helorabooth seperti biasa dengan nama file Helorabooth.exe
+Jika langkah di atas dilakukan dengan benar, aplikasi akan
+berjalan normal sesuai masa demo yang diberikan.
+
+
+============================================================
+  HAL PENTING YANG PERLU DIKETAHUI
+============================================================
+
+• JANGAN mengubah, membuka, atau mengedit isi file
+  "license.dat". File tersebut memiliki tanda tangan digital.
+  Jika diubah, aplikasi akan menolak lisensi dan menampilkan
+  pesan "Lisensi tidak valid".
+
+• JANGAN menghapus file "license.dat". Jika file hilang,
+  aplikasi akan menampilkan pesan "Lisensi demo tidak ditemukan"
+  dan tidak dapat digunakan.
+
+• Masa demo dihitung berdasarkan tanggal dan waktu di komputer
+  Anda. Pastikan tanggal dan jam di komputer sudah benar
+  (sinkron dengan waktu saat ini).
+
+• Jika masa demo sudah habis, aplikasi akan menampilkan layar
+  "DEMO EXPIRED". Silakan hubungi kami untuk perpanjangan atau
+  lisensi resmi.
+
+
+============================================================
+  BANTUAN
+============================================================
+
+Jika mengalami kendala saat aktivasi, silakan hubungi kami
+dengan menyertakan:
+
+• Foto/tangkapan layar pesan kesalahan (jika ada).
+• Nama komputer Anda.
+• Tanggal dan jam saat mencoba aktivasi.
+
+Kontak:
+
+  Nama    : ______________________________
+  WhatsApp: ______________________________
+  Email   : ______________________________
+
+
+============================================================
+  TERIMA KASIH
+============================================================
+
+Terima kasih telah menggunakan Helorabooth.
+Kami berharap aplikasi ini membantu acara Anda.
+
+© 2026 Helorabooth
+============================================================
