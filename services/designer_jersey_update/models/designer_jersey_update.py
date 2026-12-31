@@ -37,21 +37,3 @@ class DesignerJerseyUpdate(get_subid_model()):
 
     def __str__(self):
         return self.name
-
-    @property
-    def task_total(self):
-        return self.tasks.count()
-
-    @property
-    def task_completed(self):
-        return self.tasks.filter(is_completed=True).count()
-
-    @property
-    def progress(self):
-        if not self.task_total:
-            return None
-
-        return {
-            "completed": self.task_completed,
-            "total": self.task_total,
-        }
