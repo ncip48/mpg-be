@@ -14,6 +14,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='order',
             name='identifier',
-            field=models.CharField(blank=True, default=services.order.models.order.generate_order_id, max_length=20, null=True),
+            field=models.CharField(blank=True, default=services.order.models.order.generate_order_id, max_length=200, null=True),
         ),
     ]
